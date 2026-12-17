@@ -26,3 +26,19 @@ build/
 
 # Local data
 data/
+
+# Python virtual environment
+.venv/
+**/.venv/
+
+# Python cache
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Environment secrets
+.env
+**/.env
+
+*.py[cod]
+.pytest_cache/
