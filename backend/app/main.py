@@ -1,9 +1,8 @@
-
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from pymongo import AsyncMongoClient
+from pymongo import AsyncMongoClient, ASCENDING, DESCENDING
 
 from app.core.config import settings
 
@@ -17,11 +16,53 @@ async def lifespan(app: FastAPI):
 
         db = client[settings.db_name]
 
-        # Create initial database indexes
-        await db.users.create_index("email", unique=True)
-        await db.wallets.create_index("user_id", unique=True)
+        # Users
+        await db.users.create_index(
+            [("email", ASCENDING)],
+            unique=True,
+        )
+
+        # Wallets
+        await db.wallets.create_index(
+            [("user_id", ASCENDING)],
+            unique=True,
+        )
+
+        # Positions
+        await db.positions.create_index(
+            [
+                ("user_id", ASCENDING),
+                ("symbol", ASCENDING),
+            ],
+            unique=True,
+        )
+
+        # Transactions
         await db.transactions.create_index(
-            [("user_id", 1), ("created_at", -1)]
+            [
+                ("user_id", ASCENDING),
+                ("created_at", DESCENDING),
+            ],
+        )
+
+        await db.transactions.create_index(
+            [
+                ("user_id", ASCENDING),
+                ("type", ASCENDING),
+            ],
+        )
+
+        await db.transactions.create_index(
+            [
+                ("user_id", ASCENDING),
+                ("symbol", ASCENDING),
+            ],
+        )
+
+        # Prices
+        await db.prices.create_index(
+            [("symbol", ASCENDING)],
+            unique=True,
         )
 
         app.state.mongo_client = client
